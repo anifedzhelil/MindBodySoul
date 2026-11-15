@@ -31,14 +31,14 @@ export class TagService {
     );
   }
 
-  updateTag(id: string, model: Tag): Observable<Tag>{
-    return this.http.put<Tag>(
+  updateTag(id: string, model: Tag): Observable<void>{
+    return this.http.put<void>(
       `${environment.apiBaseUrl}/api/tags/${id}?addAuth=true`,  model
     )
   }
 
-  deleteTag(id: string): Observable<Tag>{
-    return this.http.delete<Tag>(
+  deleteTag(id: string): Observable<void>{
+    return this.http.delete<void>(
       `${environment.apiBaseUrl}/api/tags/${id}?addAuth=true`
     );
   }

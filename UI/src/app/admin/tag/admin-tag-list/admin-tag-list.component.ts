@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
 import { Tag } from 'src/app/models/tag/tag.model';
 import { LoaderService } from 'src/app/services/loader/loader.service';
 import { TagService } from 'src/app/services/tag/tag.service';
@@ -7,10 +6,10 @@ import { faPen } from '@fortawesome/free-solid-svg-icons';
 import { faTrashCan, faPenToSquare } from '@fortawesome/free-regular-svg-icons';
 
 @Component({
-    selector: 'app-admin-tag-list',
-    templateUrl: './admin-tag-list.component.html',
-    styleUrls: ['./admin-tag-list.component.css'],
-    standalone: false
+  selector: 'app-admin-tag-list',
+  templateUrl: './admin-tag-list.component.html',
+  styleUrls: ['./admin-tag-list.component.css'],
+  standalone: false
 })
 export class AdminTagListComponent {
   tags: Tag[] = [];
@@ -30,7 +29,7 @@ export class AdminTagListComponent {
   constructor(
     private tagService: TagService,
     private loaderService: LoaderService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loadTags();
@@ -64,12 +63,11 @@ export class AdminTagListComponent {
 
     if (this.tagId) {
       this.tagService.deleteTag(this.tagId).subscribe({
-        next: (response) => {
+        next: () => {
           this.loadTags();
         },
         error: (err) => {
-          if (err.status === 400) {
-            console.log(err.error);
+          if (err.status === 409) {
             this.hideMessageError = true;
             this.errorMessage = err.error;
           }

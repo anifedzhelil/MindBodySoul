@@ -5,20 +5,15 @@
         <label for="name"> Добави таг</label>
       </div>
       <div>
-        <input
-          type="text"
-          id="name"
-          class="form-control"
-          name="name"
-          [(ngModel)]="model.name"
-        />
+        <input type="text" id="name" class="form-control" name="name" [(ngModel)]="model.name" required
+          pattern=".*\S.*" />
       </div>
       <div class="button-group">
         <div>
-          <input type="button" (click)="onSubmit()" value="Запази" />
+          <input type="button" (click)="onSubmit()" value="Запази" [disabled]="form.invalid" />
         </div>
         <div>
-          <input type="button" value="Откажи" (click)="onCancel()"/>
+          <input type="button" value="Откажи" (click)="onCancel()" />
         </div>
       </div>
       <div>

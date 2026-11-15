@@ -2,6 +2,7 @@
 using MindBodySoul.Models.Domain;
 using MindBodySoul.Models.DTO;
 using MindBodySoul.Models.DTO.Article;
+using MindBodySoul.Models.DTO.Tag;
 using MindBodySoul.Models.Enum;
 using MindBodySoul.Repositories.Interface;
 using MindBodySoul.Services.Interface;

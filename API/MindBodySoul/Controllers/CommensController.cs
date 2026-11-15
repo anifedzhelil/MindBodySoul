@@ -1,10 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using MindBodySoul.Models.Domain;
 using MindBodySoul.Models.DTO.Comment;
 using MindBodySoul.Models.Enum;
-using MindBodySoul.Repositories.Interface;
 using MindBodySoul.Services.Interface;
 using System.Security.Claims;
 
@@ -15,7 +12,6 @@ namespace MindBodySoul.Controllers
     public class CommentsController : Controller
     {
         private readonly ICommentService commentService;
-
 
         public CommentsController(ICommentService commentService)
         {

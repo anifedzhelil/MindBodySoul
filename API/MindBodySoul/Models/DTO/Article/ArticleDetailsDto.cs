@@ -1,4 +1,6 @@
-﻿namespace MindBodySoul.Models.DTO.Article
+﻿using MindBodySoul.Models.DTO.Tag;
+
+namespace MindBodySoul.Models.DTO.Article
 {
     public class ArticleDetailsDto
     {

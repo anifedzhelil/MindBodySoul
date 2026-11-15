@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MindBodySoul.Models.Domain;
-using MindBodySoul.Models.DTO;
-using MindBodySoul.Repositories.Interface;
+using MindBodySoul.Models.DTO.Tag;
+using MindBodySoul.Models.Enum;
+using MindBodySoul.Services.Interface;
 
 namespace MindBodySoul.Controllers
 {
@@ -10,152 +10,94 @@ namespace MindBodySoul.Controllers
     [ApiController]
     public class TagsController : Controller
     {
-        private readonly ITagRepository tagRepository;
+        private readonly ITagService tagService;
 
-        public TagsController(ITagRepository tagRepository)
+        public TagsController(ITagService tagService)
         {
-            this.tagRepository = tagRepository;
+            this.tagService = tagService;
         }
 
         [HttpPost]
         [Authorize(Roles = "Writer")]
-
         public async Task<IActionResult> CreateTag([FromBody] CreateTagRequestDto request)
         {
-            var tag = new Tag
+            var result = await tagService.CreateTagAsync(request);
+
+            if (result == OperationResult.Conflict)
             {
-                Name = request.Name
-            };
+                return Conflict($"Тагът '{request.Name.Trim()}' съществува!");
+            }
 
-            var result = await tagRepository.CreateAsync(tag);
-
-            if (!result.isCreated)
-            {
-              return BadRequest($"Тагът '{result.Tag?.Name}' съществува!");
-            } 
-
-            var response = new TagDto { Id = result.Tag.Id, Name = result.Tag.Name };
-
-            return Ok(response);
+            return Ok();
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAllTags()
         {
-            var tags = await tagRepository.GetAllAsync();
-
-            var response = new List<TagDto>();
-
-            foreach (var tag in tags)
-            {
-                response.Add(new TagDto
-                {
-                    Id = tag.Id,
-                    Name = tag.Name
-                });
-            }
-
+            var response = await tagService.GetTagsAsync();
             return Ok(response);
-        }
-
-
-        [HttpGet("with-count")]
-        public async Task<IActionResult> GetTagsWithArticleCount ()
-        {
-            var tags = await tagRepository.GetTagsWithArticleCount();
-            var response = new List<TagsWithArticleCountDto>();
-
-            foreach (var tag in tags)
-            {
-                response.Add(new TagsWithArticleCountDto
-                {
-                    Id = tag.Id,
-                    Name = tag.Name,
-                    ArticleCount = tag.ArticleTags?.Count ?? 0
-                });
-            }
-
-            return Ok(response);
-
         }
 
         [HttpGet]
         [Route("{id:Guid}")]
         public async Task<IActionResult> GetTagById([FromRoute] Guid id)
         {
-            var tag = await tagRepository.GetById(id);
+            var response = await tagService.GetTagAsync(id);
 
-            if (tag == null)
+            if (response == null)
             {
                 return NotFound();
             }
 
-            var response = new TagDto
-            {
-                Id = tag.Id,
-                Name = tag.Name
-            };
+            return Ok(response);
+        }
 
+        [HttpGet("with-count")]
+        public async Task<IActionResult> GetTagsWithArticleCount()
+        {
+            var response = await tagService.GetTagsWithArticleCountAsync();
             return Ok(response);
         }
 
         [HttpPut]
         [Authorize(Roles = "Writer")]
         [Route("{id:Guid}")]
-        public async Task<IActionResult> EditTag([FromRoute] Guid id, TagDto request)
+        public async Task<IActionResult> EditTag([FromRoute] Guid id, [FromBody] UpdateTagRequestDto request)
         {
-            var tag = new Tag
-            {
-                Id = id,
-                Name = request.Name
-            };
+            var result = await tagService.UpdateTagAsync(id, request);
 
-            var  result = await tagRepository.UpdateAsync(tag);
-
-            if (result.Tag == null)
+            if (result == OperationResult.NotFound)
             {
                 return NotFound();
             }
 
-            if (!result.isUpdated)
+            if (result == OperationResult.Conflict)
             {
-                return BadRequest($"Тагът '{result.Tag?.Name}' съществува!");
-
+                return Conflict($"Тагът '{request.Name.Trim()}' съществува!");
             }
 
-            var response = new TagDto
-            {
-                Id = result.Tag.Id,
-                Name = result.Tag.Name
-            };
-
-            return Ok(response);
+            return Ok();
         }
 
         [HttpDelete]
         [Route("{id:Guid}")]
         [Authorize(Roles = "Writer")]
-        public async Task<IActionResult> DeleteTag([FromRoute] Guid id) 
+        public async Task<IActionResult> DeleteTag([FromRoute] Guid id)
         {
-            var tag = await tagRepository.DeleteAsync(id);
+            var result = await tagService.DeleteTagAsync(id);
 
-            if(tag is null)
+            if (result == OperationResult.NotFound)
             {
                 return NotFound();
             }
 
-            if(tag.ArticleTags != null && tag.ArticleTags.Any()) 
+            if (result == OperationResult.Conflict)
             {
-                return BadRequest("Тагът не може бъде изтрит. Съществуват постове с този таг");                                                                           
+                return Conflict("Тагът не може да бъде изтрит. Съществуват статии с този таг.");
             }
 
-            var response = new TagDto()
-            {
-                Id = tag.Id,
-                Name = tag.Name
-            };
-
-            return Ok(response);
+            return Ok();
         }
+
     }
 }

@@ -3,19 +3,16 @@ import {
   EventEmitter,
   Input,
   OnChanges,
-  OnInit,
   Output,
 } from '@angular/core';
-import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
 import { Tag } from 'src/app/models/tag/tag.model';
 import { TagService } from 'src/app/services/tag/tag.service';
 
 @Component({
-    selector: 'app-edit-tag',
-    templateUrl: './edit-tag.component.html',
-    styleUrls: ['./edit-tag.component.css'],
-    standalone: false
+  selector: 'app-edit-tag',
+  templateUrl: './edit-tag.component.html',
+  styleUrls: ['./edit-tag.component.css'],
+  standalone: false
 })
 export class EditTagComponent implements OnChanges {
   errorMessage: string = '';
@@ -31,9 +28,13 @@ export class EditTagComponent implements OnChanges {
     id: '',
   };
 
-  constructor(private tagService: TagService) {}
+  constructor(private tagService: TagService) { }
 
   ngOnChanges(): void {
+    if (!this.isHidden || !this.tagId) {
+      return;
+    }
+
     this.tagService.getTagById(this.tagId).subscribe({
       next: (tag) => {
         this.model = tag;
@@ -50,7 +51,7 @@ export class EditTagComponent implements OnChanges {
           this.submit.emit();
         },
         error: (err) => {
-          if (err.status == 400) {
+          if (err.status === 409) {
             this.errorMessage = err.error;
           }
         },
