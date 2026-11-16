@@ -11,18 +11,8 @@ export class ArticleVisitsService {
 
 
   registerVisit(articleId: string): Observable<void> {
-    var url =  `${environment.apiBaseUrl}/api/articlevisits/register/${articleId}` ;
-    console.log("URL: " + url);
-    return this.http.put<void>(
+    return this.http.post<void>(
       `${environment.apiBaseUrl}/api/articlevisits/register/${articleId}?addAuth=true`, null
-    );
-  }
-
-  test(): Observable<void> {
-    debugger;
-    console.log("TEST");
-    return this.http.get<void>(
-      `${environment.apiBaseUrl}/api/articlevisits/test`
     );
   }
 }

@@ -71,33 +71,10 @@ namespace MindBodySoul.Repositories.Implementation
             return result.Select(x => (x.Tag, x.ArticleCount)).ToList();
         }
 
-        public async Task<Tag?> GetById(Guid id)
+        public async Task<Tag?> GetByIdAsync(Guid id)
         {
             return await dbContext.Tags.FirstOrDefaultAsync(t => t.Id == id);
         }
 
-        public async Task<(bool isUpdated, Tag? Tag)> UpdateAsync(Tag tag)
-        {
-            var currentTag = await dbContext.Tags
-               .Include(t => t.ArticleTags)
-                .FirstOrDefaultAsync(x => x.Id == tag.Id);
-
-            if (currentTag == null)
-            {
-                return (false, null);
-            }
-
-            var existingTag  = await dbContext.Tags
-                  .FirstOrDefaultAsync(t => t.Name.ToLower() == tag.Name.ToLower());
-
-            if (existingTag != null)
-            {
-                return (false, existingTag);
-            }
-
-            dbContext.Entry(currentTag).CurrentValues.SetValues(tag);
-            await dbContext.SaveChangesAsync();
-            return (true, tag);
-        }
     }
 }

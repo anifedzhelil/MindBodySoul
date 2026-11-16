@@ -48,7 +48,7 @@ namespace MindBodySoul.Services.Implementation
         }
         public async Task<OperationResult> UpdateTagAsync(Guid id, UpdateTagRequestDto request)
         {
-            var existingTag = await tagRepository.GetById(id);
+            var existingTag = await tagRepository.GetByIdAsync(id);
 
             if (existingTag == null)
             {
@@ -72,7 +72,7 @@ namespace MindBodySoul.Services.Implementation
 
         public async Task<OperationResult> DeleteTagAsync(Guid id)
         {
-            var existingTag = await tagRepository.GetById(id);
+            var existingTag = await tagRepository.GetByIdAsync(id);
 
             if (existingTag == null)
             {

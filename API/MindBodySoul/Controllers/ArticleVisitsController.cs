@@ -1,90 +1,40 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Cors;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using MindBodySoul.Models.Domain;
-using MindBodySoul.Repositories.Implementation;
+using MindBodySoul.Models.Enum;
 using MindBodySoul.Repositories.Interface;
+using MindBodySoul.Services.Implementation;
+using MindBodySoul.Services.Interface;
+using System.Security.Claims;
 
 namespace MindBodySoul.Controllers
 {
     [Route("api/articlevisits")]
     [ApiController]
-    public class ArticleVisitsController : Controller
+    public class ArticleVisitsController : ControllerBase
     {
-        private readonly IArticleRepository articleRepository;
-        private readonly IArticleVisitsRepository articleVisitsRepository;
-        public ArticleVisitsController(IArticleRepository articleRepository,
-            IArticleVisitsRepository articleVisitsRepository)
+        private readonly IArticleVisitService articleVisitService;
+        public ArticleVisitsController(IArticleVisitService articleVisitService)
         {
-            this.articleRepository = articleRepository;
-            this.articleVisitsRepository = articleVisitsRepository;
+            this.articleVisitService = articleVisitService;
         }
 
-       
-
-        [HttpGet]
-        [Route("test")]
-
-        public async Task<IActionResult> Test()
-        {
-            
-
-            return Ok();
-        }
-
-        [HttpPut]
+        [HttpPost]
         [Route("register/{articleId:Guid}")]
-
         public async Task<IActionResult> RegisterVisit([FromRoute] Guid articleId)
         {
-            var isArticleExists = await articleRepository.ExistsAsync(articleId);   
-            var userIdString = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-            var isUniqueVisit = false;
+            // Anonymous users have no NameIdentifier claim, so userId stays null
+            var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            Guid? userId = Guid.TryParse(userIdString, out var parsedId) ? parsedId : null;
 
-            if (!isArticleExists)
+            var result = await articleVisitService.RegisterVisitAsync(articleId, userId);
+
+            if (result == OperationResult.NotFound)
             {
                 return NotFound();
             }
-
-
-            if (Guid.TryParse(userIdString, out var userId))
-            {
-                var articleVisit = await articleVisitsRepository.GetAsync(articleId, userId);
-
-                if (articleVisit == null)
-                {
-                    articleVisit = new ArticleVisit
-                    {
-                        ArticleId = articleId,
-                        UserId = userId,
-                        VisitDate = DateTime.UtcNow,
-                    };
-
-                    await articleVisitsRepository.AddAsync(articleVisit);
-                    isUniqueVisit = true;
-                }
-            }
-
-            await articleRepository.IncrementVisitCountsAsync(articleId, isUniqueVisit);
 
             return Ok();
         }
-        /*
-        //DELETE: https:/localhost:7108/api/deleteVisit{articleId}
-        [HttpDelete]
-        [Route("{articleId:Guid}")]
-        [Authorize(Roles = "Writer")]
-        public async Task<IActionResult> DeleteArticleVisit([FromRoute] Guid articleId)
-        {
-            var article = await articleVisitsRepository.DeleteAsync(articleId);
-            if (article is null)
-            {
-                return NotFound();
-            }
 
-            await articleVisitsRepository.DeleteAsync(articleId);
-
-            return Ok();
-        }*/
     }
 }

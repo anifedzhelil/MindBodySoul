@@ -8,7 +8,7 @@ namespace MindBodySoul.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class TagsController : Controller
+    public class TagsController : ControllerBase
     {
         private readonly ITagService tagService;
 

@@ -22,35 +22,12 @@ namespace MindBodySoul.Repositories.Implementation
             return articleVisits;
         }
 
-        public async Task<ArticleVisit?> DeleteAsync(Guid articleId)
+
+        public async Task<bool> ExistsAsync(Guid articleId, Guid userId)
         {
-            var articlVisit = await dbContext.ArticleVisits
-              .Where(at => at.ArticleId == articleId)
-              .FirstOrDefaultAsync();
-
-            if(articlVisit is null)
-            {
-                return null;
-            }
-
-            dbContext.ArticleVisits.Remove(articlVisit);
-
-            await dbContext.SaveChangesAsync();
-
-            return articlVisit;
-        }
-
-        public async Task<ArticleVisit?> GetAsync(Guid articleId, Guid userId)
-        {
-            var exestingArticleVisit = await dbContext.ArticleVisits
-               .FirstOrDefaultAsync(x => x.ArticleId == articleId && x.UserId == userId);
-
-            if(exestingArticleVisit is null)
-            {
-                return null;
-            }
-
-            return exestingArticleVisit;
+            // Checks for an existing visit without loading the entity
+            return await dbContext.ArticleVisits
+                .AnyAsync(x => x.ArticleId == articleId && x.UserId == userId);
         }
 
     }

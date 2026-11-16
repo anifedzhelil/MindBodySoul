@@ -5,10 +5,6 @@ namespace MindBodySoul.Repositories.Interface
     public interface IArticleVisitsRepository
     {
         Task<ArticleVisit> AddAsync(ArticleVisit articleVisits);
-
-        Task<ArticleVisit?> GetAsync(Guid articleId, Guid userId);
-
-        Task<ArticleVisit?> DeleteAsync(Guid articleId);
-
+        Task<bool> ExistsAsync(Guid articleId, Guid userId);
     }
 }
