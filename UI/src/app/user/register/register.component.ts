@@ -5,13 +5,14 @@ import { RegisterRequest } from 'src/app/models/user/register-request.model';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { matchPasswordsValidator } from 'src/app/shared/validators/password/match-paswords-validator';
 import { appPasswordValidator } from 'src/app/shared/validators/password/password-validator';
-import  {faEye, faEyeSlash} from '@fortawesome/free-solid-svg-icons';
+import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-    selector: 'app-register',
-    templateUrl: './register.component.html',
-    styleUrls: ['./register.component.css'],
-    standalone: false
+  selector: 'app-register',
+  templateUrl: './register.component.html',
+  styleUrls: ['./register.component.css'],
+  standalone: false
 })
 export class RegisterComponent {
   form = this.fb.group({
@@ -29,7 +30,7 @@ export class RegisterComponent {
   errorMessage: string | null = null;
   faEye = faEye;
   faEyeSlash = faEyeSlash;
-  repeatPasswordIsVisible = false;  
+  repeatPasswordIsVisible = false;
   passwordIsVisible = false;
 
   get userName() {
@@ -73,11 +74,16 @@ export class RegisterComponent {
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router
-  ) {}
+  ) { }
 
   register(): void {
-    console.log(this.form);
     if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    if (!this.userName?.value?.trim()) {
+      this.errorMessage = 'Потребителското име не може да е празно.';
       return;
     }
 
@@ -91,18 +97,21 @@ export class RegisterComponent {
       next: (data) => {
         this.router.navigateByUrl('/login');
       },
-      error: (error: any) => {
-        this.errorMessage = error;
-        console.log(error);
-      },
+      error: (error: HttpErrorResponse) => {
+      // ValidationProblem returns messages grouped by field in error.errors
+      const errors = error.error?.errors;
+      this.errorMessage = errors
+        ? Object.values(errors).flat().join(' ')
+        : 'Възникна грешка. Опитайте отново.';
+    },
     });
   }
 
   toggleRepeatPasswordVisibility(): void {
     this.repeatPasswordIsVisible = !this.repeatPasswordIsVisible;
-  } 
+  }
 
-  togglePasswordVisibility(): void {  
+  togglePasswordVisibility(): void {
     this.passwordIsVisible = !this.passwordIsVisible;
   }
 }

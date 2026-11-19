@@ -2,11 +2,13 @@ import { Component } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
-import { Validators } from '@angular/forms'; 
+import { Validators } from '@angular/forms';
 import { matchPasswordsValidator } from 'src/app/shared/validators/password/match-paswords-validator';
 import { appPasswordValidator } from 'src/app/shared/validators/password/password-validator';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { ResetPasswordRequest } from 'src/app/models/user/reset-password-request';
+import { HttpErrorResponse } from '@angular/common/http';
+import {faCircleCheck} from '@fortawesome/free-solid-svg-icons';
 
 @Component({
   selector: 'app-reset-password',
@@ -19,10 +21,11 @@ export class ResetPasswordComponent {
   faEyeSlash = faEyeSlash;
   passwordIsVisible = false;
   confirmPasswordIsVisible = false;
-  errorMessage: string | undefined = '';
-  successMessage: string | undefined = '';
+  errorMessage: string | null = '';
+  successMessage: string | null = '';
   token: string | null = null;
   email: string | null = null;
+  faCircleCheck = faCircleCheck;
 
   form = this.fb.group({
     passGroup: this.fb.group(
@@ -61,7 +64,7 @@ export class ResetPasswordComponent {
     private authService: AuthService,
     private router: Router,
     private route: ActivatedRoute,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
@@ -71,11 +74,21 @@ export class ResetPasswordComponent {
   }
 
   submitHandler(): void {
-    if (!this.form.valid) return;
+    this.errorMessage = null;
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    // The page can be opened without a valid link from the email
+    if (!this.token || !this.email) {
+      this.errorMessage = 'Невалиден линк. Поискайте нов от „Забравена парола“.';
+      return;
+    }
 
     const resetPasswordRequest: ResetPasswordRequest = {
-      token: this.token!,
-      email: this.email!,
+      token: this.token,
+      email: this.email,
       newPassword: this.newPassword?.value || '',
       confirmPassword: this.confirmPassword?.value || '',
     };
@@ -87,9 +100,12 @@ export class ResetPasswordComponent {
           this.router.navigate(['/login']);
         }, 3000);
       },
-      error: () => {
-        this.errorMessage =
-          'Грешка при нулиране на паролата. Моля, опитайте отново.';
+      error: (error: HttpErrorResponse) => {
+        // ValidationProblem returns messages grouped by field in error.errors
+        const errors = error.error?.errors;
+        this.errorMessage = errors
+          ? Object.values(errors).flat().join(' ')
+          : 'Грешка при нулиране на паролата. Моля, опитайте отново.';
       },
     });
   }

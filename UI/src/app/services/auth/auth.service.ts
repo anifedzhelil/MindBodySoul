@@ -57,7 +57,7 @@ export class AuthService {
     return this.user$$.value;
   }
 
-  register(request: RegisterRequest): Observable<any> {
+  register(request: RegisterRequest): Observable<void> {
     return this.http.post<any>(
       `${environment.apiBaseUrl}/api/auth/register`,
       request,
@@ -70,15 +70,15 @@ export class AuthService {
     this.user$$.next(undefined);
   }
 
-  forgotPassword(email: string): Observable<any> {
-    return this.http.post<any>(
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>(
       `${environment.apiBaseUrl}/api/auth/forgot-password`,
       { email },
     );
   }
 
-  resetPassword(request: ResetPasswordRequest): Observable<any> {
-    return this.http.post<any>(
+  resetPassword(request: ResetPasswordRequest): Observable<void> {
+    return this.http.post<void>(
       `${environment.apiBaseUrl}/api/auth/reset-password`,
       request,
     );

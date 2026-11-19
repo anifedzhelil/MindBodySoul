@@ -38,8 +38,8 @@
     <div class="field center">
       <a [routerLink]="'/register'">Регистрирай се!</a>
       <a [routerLink]="'/forgot-password'">Забравена парола?</a>
-      <div class="error">
-        {{ this.errorMessage }}
+      <div class="error" *ngIf="errorMessage">
+        {{ errorMessage }}
       </div>
     </div>
   </form>
