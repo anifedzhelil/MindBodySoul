@@ -78,6 +78,7 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<ICarouselRepository, CarouselRepository>();
 builder.Services.AddScoped<ICarouselBulletRepository, CarouselBulletRepository>();
+builder.Services.AddScoped<IImageService, ImageService>();
 
 builder.Services.AddIdentityCore<IdentityUser>(options =>
 {

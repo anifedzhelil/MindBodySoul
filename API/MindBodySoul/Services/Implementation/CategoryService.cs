@@ -10,10 +10,12 @@ namespace MindBodySoul.Services.Implementation
     public class CategoryService: ICategoryService
     {
         private readonly ICategoryRepository categoryRepository;
+        private readonly IImageService imageService;
 
-        public CategoryService(ICategoryRepository categoryRepository)
+        public CategoryService(ICategoryRepository categoryRepository, IImageService imageService)
         {
             this.categoryRepository = categoryRepository;
+            this.imageService = imageService;
         }
 
         private CategoryDto GetCategory(Category category)
@@ -110,12 +112,20 @@ namespace MindBodySoul.Services.Implementation
                 return OperationResult.NameConflict;
             }
 
+            var oldImage = "";
             existingCategory.Name = request.Name;
             existingCategory.UrlHandle = request.UrlHandle;
+            if (existingCategory.Image != request.Image)
+            { 
+                oldImage = existingCategory.Image;
+            }
             existingCategory.Image = request.Image;
 
             await categoryRepository.SaveChangesAsync();
-
+            if (oldImage.Trim() != "")
+            {
+                await imageService.DeleteImageAsync(oldImage);
+            }
             return OperationResult.Success;
         }
 
@@ -136,6 +146,7 @@ namespace MindBodySoul.Services.Implementation
                 return OperationResult.BadRequest;
             }
 
+            await imageService.DeleteImageAsync(existingCategory.Image);
 
             return OperationResult.Success;
         }

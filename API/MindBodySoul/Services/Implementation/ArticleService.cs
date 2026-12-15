@@ -1,6 +1,5 @@
 ﻿using MindBodySoul.Helpers;
 using MindBodySoul.Models.Domain;
-using MindBodySoul.Models.DTO;
 using MindBodySoul.Models.DTO.Article;
 using MindBodySoul.Models.DTO.Tag;
 using MindBodySoul.Models.Enum;
@@ -16,9 +15,11 @@ namespace MindBodySoul.Services.Implementation
         private const int ExcerptLength = 30;
 
         private readonly IArticleRepository articleRepository;
-        public ArticleService(IArticleRepository articleRepository)
+        private readonly IImageService imageService;
+        public ArticleService(IArticleRepository articleRepository, IImageService imageService)
         {
             this.articleRepository = articleRepository;
+            this.imageService = imageService;
         }
 
         private ArticleDto GetArticle(Article article)
@@ -165,11 +166,12 @@ namespace MindBodySoul.Services.Implementation
         {
             var existingArticle = await articleRepository.GetByIdForUpdateAsync(articleId);
             var now = DateTime.UtcNow;
-
             if (existingArticle == null)
             {
                 return OperationResult.NotFound;
             }
+
+            var oldImageUrl = "";
 
             var slugExists = await articleRepository.SlugExistsAsync(articleId, articleRequest.Slug);
 
@@ -187,6 +189,10 @@ namespace MindBodySoul.Services.Implementation
             existingArticle.Content = articleRequest.Content;
             existingArticle.Slug = articleRequest.Slug;
             existingArticle.ContentText = HtmlTextHelper.ToPlainText(articleRequest.Content);
+            if(existingArticle.ImageUrl != articleRequest.ImageUrl)
+            {
+                oldImageUrl = existingArticle.ImageUrl;
+            }
             existingArticle.ImageUrl = articleRequest.ImageUrl;
             existingArticle.SubCategoryId = articleRequest.SubCategoryId;
             existingArticle.UpdatedDate = now;
@@ -223,7 +229,10 @@ namespace MindBodySoul.Services.Implementation
             }
 
             await articleRepository.SaveChangesAsync();
-
+            if(oldImageUrl.Trim() != "")
+            {
+                await imageService.DeleteImageAsync(oldImageUrl);
+            }
             return OperationResult.Success;
 
         }
@@ -316,6 +325,7 @@ namespace MindBodySoul.Services.Implementation
             }
         
             await articleRepository.DeleteAsync(existingArticle);
+            await imageService.DeleteImageAsync(existingArticle.ImageUrl);
 
             return OperationResult.Success;
         }
